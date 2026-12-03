@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'" />
+  <title>AI IT Team</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand"><i data-lucide="briefcase"></i> AI IT Team</div>
+    <button id="newChatSide" class="new-chat-btn"><i data-lucide="square-pen"></i> New chat</button>
+    <div class="side-scroll">
+      <button type="button" id="rolesToggle" class="section-toggle"><span>Team roles</span><i data-lucide="chevron-down"></i></button>
+      <ul id="roles"></ul>
+      <div class="section-toggle static"><span>Chats</span></div>
+      <div id="chatGroups" class="chat-groups"></div>
+    </div>
+    <div class="side-tools">
+      <button id="memoryBtn" class="side-btn"><i data-lucide="brain"></i> Memory &amp; Rules</button>
+      <button id="skillsBtn" class="side-btn"><i data-lucide="sparkles"></i> Skills</button>
+      <button id="openRoles" class="side-btn"><i data-lucide="plus"></i> Custom roles folder</button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div class="role-head">
+        <span id="roleIcon" class="role-icon"></span>
+        <div>
+          <div class="role-name"><span id="roleName"></span><span id="chatTitle" class="chat-title"></span></div>
+          <div id="roleDesc" class="role-desc"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="projectBtn" class="ghost" title="Project folder"><i data-lucide="folder"></i> <span id="projectLabel">Choose project folder</span></button>
+        <button id="settingsBtn" class="ghost" title="Settings"><i data-lucide="settings"></i> Settings</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+    <section id="chat"></section>
+
+    <form id="composer">
+      <div class="composer-box" id="composerBox">
+        <div id="attachChips" class="attach-chips hidden"></div>
+        <textarea id="input" rows="3" placeholder="Describe the job… (Enter to send, Shift+Enter for a new line)"></textarea>
+        <div class="composer-bar">
+          <div class="bar-left">
+          <button type="button" id="attachBtn" class="icon-btn" title="Attach files (PDF, images, ZIP, code, docs…) — or drop them here"><i data-lucide="paperclip"></i></button>
+          <div class="model-picker">
+            <button type="button" id="roleBtn" class="model-btn" title="Choose role"><span id="roleChip">Role</span> <i data-lucide="chevron-down"></i></button>
+            <div id="roleMenu" class="model-menu hidden" role="menu"></div>
+          </div>
+          <div class="model-picker">
+            <button type="button" id="modelBtn" class="model-btn" title="Choose model"><span id="modelName">Model</span> <i data-lucide="chevron-down"></i></button>
+            <div id="modelMenu" class="model-menu hidden" role="menu"></div>
+          </div>
+          </div>
+          <button id="sendBtn" type="submit"><i data-lucide="send"></i> Send</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog" class="settings-body">
+      <h2>Settings</h2>
+
+      <h3>Organisation profile</h3>
+      <p class="muted">Every role uses these details in posters, letters, notices and websites. Leave blank to get placeholders like [Organisation Name]. Saved only on this computer.</p>
+      <div class="org-grid">
+        <label class="field">Organisation name<input id="orgName" placeholder="e.g. ABC Institute of Technology" /></label>
+        <label class="field">Type<input id="orgType" placeholder="e.g. University, College, School, Company, NGO" /></label>
+        <label class="field">Country<input id="orgCountry" placeholder="e.g. India" /></label>
+        <label class="field">Website<input id="orgWebsite" placeholder="e.g. www.example.org" /></label>
+        <label class="field">Phone<input id="orgPhone" placeholder="Office phone" /></label>
+        <label class="field">Email<input id="orgEmail" placeholder="Office email" /></label>
+        <label class="field wide">Address<input id="orgAddress" placeholder="Full address" /></label>
+        <label class="field wide">Anything else roles should know<input id="orgAbout" placeholder="e.g. Accredited by …, motto, main departments, brand colours" /></label>
+      </div>
+      <div class="row"><button type="button" id="orgSave">Save profile</button><span id="orgMsg" class="muted"></span></div>
+
+      <h3>Gemini API key</h3>
+      <p class="muted" id="keyStatus"></p>
+      <div class="row">
+        <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your AI Studio API key here" />
+        <button id="saveKey" type="button">Save &amp; verify</button>
+        <button id="clearKey" type="button" class="ghost">Remove</button>
+      </div>
+      <div class="note">
+        <b>Where do I get a key?</b> Create your own key at <button type="button" id="aiStudio" class="link">aistudio.google.com/apikey</button> and paste it here.
+        <br />• <b>Google AI Pro (student) subscription ≠ API credits.</b> That plan is for the Gemini app. This app needs an AI Studio API key, which has its own free tier and rate limits (you get a 429 error when a limit is reached).
+        <br />• Your key is encrypted with the OS secure storage (Mac Keychain / Windows DPAPI), stays on this computer, and is sent only to Google's Gemini API.
+      </div>
+
+      <h3>Models</h3>
+      <div class="row">
+        <label>Text / code model <input id="textModel" list="modelList" /></label>
+        <label>Image model <input id="imageModel" list="modelList" /></label>
+        <datalist id="modelList"></datalist>
+      </div>
+      <div class="row">
+        <button id="fetchModels" type="button" class="ghost">Fetch models</button>
+        <button id="saveModels" type="button">Save models</button>
+        <span id="modelMsg" class="muted"></span>
+      </div>
+
+      <h3>Letterhead (Word &amp; PDF)</h3>
+      <p class="muted">Used when documents are saved as Word or PDF (HR and Content Writer do this automatically; any .md file has Word / PDF buttons). Use a wide PNG/JPG of your letterhead header, e.g. 2480 × 400 px.</p>
+      <label class="check"><input type="checkbox" id="lhEnabled" /> Use letterhead</label>
+      <div class="row">
+        <button type="button" id="lhPick" class="ghost">Choose header image</button>
+        <button type="button" id="lhClear" class="ghost">Remove</button>
+        <span id="lhImage" class="muted"></span>
+      </div>
+      <div class="row"><input id="lhFooter" placeholder="Footer line, e.g. Address · Phone · www.example.org" /></div>
+
+      <h3>Undo</h3>
+      <p class="muted">Before a role changes a file, the old copy is kept in the project's <code>.ai-it-team/versions</code> folder. Each reply that changed files has an "Undo file changes" button. Changes made by terminal commands are not covered.</p>
+
+      <h3>AI images</h3>
+      <label class="check"><input type="checkbox" id="imagesEnabled" /> Let the Graphic Designer generate raster images (PNG) with the image model</label>
+      <p class="muted">Off by default: on the AI Studio free tier image models usually return a quota error (429) until billing is enabled. SVG and PDF designs work without it.</p>
+
+      <h3>Terminal (agent mode)</h3>
+      <p class="muted">Roles can run commands in the project folder. Routine commands (ls, cat, npm install, build, test, git status…) run automatically. Anything that can delete, use the network, use sudo or touch paths outside the project asks you first.</p>
+
+      <h3>CorelDRAW</h3>
+      <p class="muted">AI cannot operate CorelDRAW directly. The Graphic Designer creates SVG + PDF (+ PNG) → in CorelDRAW 2024 use <i>File › Import</i> → <i>File › Save As › CDR</i>.</p>
+
+      <div class="row end"><button value="close">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="brain">
+    <div class="settings-body">
+      <div class="brain-head">
+        <h2>Memory, Rules &amp; Skills</h2>
+        <button type="button" id="brainClose" class="ghost">Close</button>
+      </div>
+      <p class="muted">Saved only on this computer: "All projects" items in the app's data folder, "This project" items inside the project's <code>.ai-it-team</code> folder (so a team sharing the folder shares them). When a role works, the relevant items are sent to Gemini with the request. Never store passwords or keys here.</p>
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="memory"><i data-lucide="brain"></i> Memory</button>
+        <button type="button" class="tab" data-tab="rules"><i data-lucide="list-checks"></i> Rules</button>
+        <button type="button" class="tab" data-tab="skills"><i data-lucide="sparkles"></i> Skills</button>
+      </div>
+
+      <section class="tabpane" id="tab-memory">
+        <p class="muted">Facts and preferences the roles should remember. Roles also add items here when you tell them something lasting (e.g. "our logo colour is navy blue").</p>
+        <div class="row">
+          <input id="memInput" placeholder="e.g. Our brand colour is navy blue #0A2A5E" />
+          <select id="memScope"><option value="global">All projects</option><option value="project">This project</option></select>
+          <button type="button" id="memAdd">Add</button>
+        </div>
+        <div id="memMsg" class="muted"></div>
+        <ul id="memList" class="brain-list"></ul>
+      </section>
+
+      <section class="tabpane hidden" id="tab-rules">
+        <p class="muted">Instructions every role must always follow.</p>
+        <label class="field">All projects<textarea id="rulesGlobal" rows="6" placeholder="e.g. Reply in Hinglish. Use Poppins font in designs. Code must be PHP 8 compatible."></textarea></label>
+        <label class="field">This project <span id="rulesProjectName" class="muted"></span><textarea id="rulesProject" rows="5" placeholder="Rules only for the current project folder"></textarea></label>
+        <div class="row"><button type="button" id="rulesSave">Save rules</button><span id="rulesMsg" class="muted"></span></div>
+      </section>
+
+      <section class="tabpane hidden" id="tab-skills">
+        <p class="muted">Skills are reusable ways of working. Roles see the list and load a skill's full instructions when a job needs it.</p>
+        <ul id="skillList" class="brain-list"></ul>
+        <details class="new-skill">
+          <summary><i data-lucide="plus"></i> New skill</summary>
+          <label class="field">Name<input id="skillName" placeholder="e.g. Admission poster style" /></label>
+          <label class="field">When to use (one line)<input id="skillDesc" placeholder="e.g. For any admission or fee notice poster" /></label>
+          <label class="field">Instructions<textarea id="skillBody" rows="7" placeholder="Step-by-step instructions, checklists, formats…"></textarea></label>
+          <div class="row"><button type="button" id="skillSave">Save skill</button><span id="skillMsg" class="muted"></span></div>
+        </details>
+        <div class="row">
+          <button type="button" id="skillImport" class="ghost"><i data-lucide="file-up"></i> Import .md</button>
+          <button type="button" id="skillFolder" class="ghost"><i data-lucide="folder-open"></i> Open skills folder</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <script src="../../node_modules/lucide/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "name": "ai-it-team",
+  "productName": "AI IT Team",
+  "version": "0.4.0",
+  "description": "Desktop AI IT team: specialist AI roles for any organisation, running on your own Gemini API key",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.aiitteam.desktop",
+    "productName": "AI IT Team",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "roles/**/*",
+      "skills/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "title": "AI IT Team ${version}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "AI IT Team",
+      "artifactName": "AI-IT-Team-Setup-${version}.exe"
+    }
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "docx": "^9.16.2",
+    "lucide": "^1.87.0",
+    "marked": "^18.4.0"
+  },
+  "author": "AI IT Team contributors"
+}
