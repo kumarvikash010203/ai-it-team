@@ -1,7 +1,7 @@
 {
   "name": "ai-it-team",
   "productName": "AI IT Team",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Desktop AI IT team: specialist AI roles for any organisation, running on your own Gemini API key",
   "main": "src/main.js",
   "scripts": {
