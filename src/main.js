@@ -501,16 +501,27 @@ function registerIpc() {
 app.whenReady().then(() => {
   brain = createBrain({ userDir: app.getPath('userData'), bundledSkillsDir: path.join(__dirname, '..', 'skills') });
   registerIpc();
+  const showcase = !!process.env.AIIT_SHOWCASE_OUT; // renders off-screen at 2x for crisp README images
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 900, minHeight: 600,
-    title: 'AI IT Team', backgroundColor: '#f6f7fb',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+    width: showcase ? 2560 : 1280, height: showcase ? 1600 : 820, minWidth: 900, minHeight: 600,
+    title: 'AI IT Team', backgroundColor: '#f6f7fb', show: !showcase,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, offscreen: showcase },
   });
+  if (showcase) win.webContents.on('did-finish-load', () => win.webContents.setZoomFactor(2));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   if (process.env.AIIT_SMOKE_OUT) runSmoke(process.env.AIIT_SMOKE_OUT);
+  if (process.env.AIIT_SHOWCASE_OUT) require('./showcase').runShowcase(win, brain, process.env.AIIT_SHOWCASE_OUT);
 });
+
+// README screenshots / demo frames (developer only): `AIIT_SHOWCASE_OUT=<empty dir> npm start`. Fictional sample data, no API calls.
+if (process.env.AIIT_SHOWCASE_OUT) {
+  const ud = path.join(process.env.AIIT_SHOWCASE_OUT, 'userData');
+  app.setPath('userData', ud);
+  fs.mkdirSync(ud, { recursive: true });
+  fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify({ projectDir: path.join(process.env.AIIT_SHOWCASE_OUT, 'projects', 'Admissions 2026') }));
+}
 
 // Live end-to-end check (developer only): AIIT_LIVE_OUT=<dir> with AIIT_SETTINGS_FILE and AIIT_PROJECT_OVERRIDE.
 if (process.env.AIIT_LIVE_OUT) {

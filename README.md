@@ -1,8 +1,23 @@
+<p align="center"><img src="docs/hero.png" alt="AI IT Team: a whole AI team on your desktop" width="100%"></p>
+
+<p align="center">
+  <a href="https://github.com/kumarvikash010203/ai-it-team/releases/latest"><b>Download for macOS / Windows</b></a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#get-a-gemini-api-key">Get a free Gemini key</a> ·
+  <a href="#run-from-source">Run from source</a>
+</p>
+
 # AI IT Team
 
 A desktop app (macOS and Windows) where a team of AI specialists does real work for your organisation: graphic designer, web developer, app developer, content writer, HR manager, marketing, project manager, QA tester, data analyst and IT support. It runs on **your own Google Gemini API key**; there is no server and no account.
 
 Every organisation fills in its own profile (name, address, website…) in Settings, so the same app works for a university, a school, a company or an NGO.
+
+## See it work
+
+![Demo: a poster, a website with tests and an offer letter, made by different roles](docs/demo.gif)
+
+<sub>Sample data. Longer, sharper version: [docs/demo.mp4](docs/demo.mp4)</sub>
 
 ## Features
 
@@ -17,6 +32,18 @@ Every organisation fills in its own profile (name, address, website…) in Setti
 - **Memory, Rules & Skills**, stored locally: facts the roles should remember, rules they must always follow, and reusable skills (Markdown files) they load when a job needs them.
 - **Chat history like Claude**: conversations grouped by project folder in the sidebar; reopen any chat and continue.
 - **Organisation profile** used by every role; when empty, roles write placeholders such as `[Organisation Name]` instead of inventing details.
+
+## Screenshots
+
+| Graphic designer: CorelDRAW-ready poster | Web developer: code, tests and terminal |
+|---|---|
+| ![Designer](docs/screens/chat-designer.png) | ![Web developer](docs/screens/chat-webdev.png) |
+| **Asks before risky commands** | **HR letters as Word + PDF** |
+| ![Approval](docs/screens/approval.png) | ![HR](docs/screens/chat-hr.png) |
+| **Model picker with live status** | **Memory, rules and skills** |
+| ![Models](docs/screens/models.png) | ![Memory](docs/screens/memory.png) |
+| **Organisation profile** | **Reusable skills** |
+| ![Settings](docs/screens/settings.png) | ![Skills](docs/screens/skills.png) |
 
 ## Get a Gemini API key
 
@@ -68,6 +95,8 @@ src/agent.js       attachments (zip/pdf/images/text) and terminal command safety
 src/brain.js       memory, rules, skills, chats, recent projects (local files)
 src/versions.js    backups and undo
 src/exporter.js    Markdown -> Word (.docx) and PDF
+src/showcase.js    sample data for README screenshots (developer only)
+docs/              screenshots, demo GIF/MP4, banner
 src/renderer/      UI (HTML/CSS/JS, Lucide icons)
 roles/             built-in roles (JSON)
 skills/            built-in skills (Markdown)
@@ -80,6 +109,12 @@ AIIT_SMOKE_OUT=/tmp/aiit-check npm start
 ```
 
 Starts the app with a throw-away settings folder, saves screenshots of the main screens, checks path safety and SVG→PDF, writes `report.json`, then quits. It does not call the Gemini API.
+
+```bash
+AIIT_SHOWCASE_OUT=/tmp/aiit-showcase npm start
+```
+
+Fills the app with fictional sample data and saves the README screenshots (`screens/`) and demo frames (`frames/`, turn into a GIF/MP4 with ffmpeg). No API calls.
 
 ## Credits
 
